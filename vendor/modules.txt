@@ -264,7 +264,7 @@ github.com/kr/pretty
 # github.com/kr/text v0.2.0
 ## explicit
 github.com/kr/text
-# github.com/longhorn/go-common-libs v0.0.0-20260328134226-cafa38fc4ce8
+# github.com/longhorn/go-common-libs v0.0.0-20260328134226-cafa38fc4ce8 => github.com/AppMana/forks-go-common-libs v0.0.0-20260717150855-7a907bc7d6a5
 ## explicit; go 1.25.0
 github.com/longhorn/go-common-libs/backup
 # github.com/matttproud/golang_protobuf_extensions v1.0.4
@@ -424,3 +424,4 @@ k8s.io/utils/clock
 k8s.io/utils/exec
 k8s.io/utils/io
 k8s.io/utils/keymutex
+# github.com/longhorn/go-common-libs => github.com/AppMana/forks-go-common-libs v0.0.0-20260717150855-7a907bc7d6a5
