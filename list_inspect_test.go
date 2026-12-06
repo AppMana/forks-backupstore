@@ -247,7 +247,7 @@ func TestInspectBackup(t *testing.T) {
 	// create a in progress backup-1 config
 	err = afero.WriteFile(m.fs, getBackupConfigPath("backup-1", "pvc-1"),
 		[]byte(`{"Name":"backup-1"}`), 0644)
-	assert.Error(err)
+	assert.NoError(err)
 	backupInfo, err = InspectBackup(backupURL)
 	assert.Error(err)
 	assert.Nil(backupInfo)
