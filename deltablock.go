@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
+	pathpkg "path"
 	"sync"
 	"time"
 
@@ -1499,13 +1499,13 @@ func getBlockNamesForVolume(driver BackupStoreDriver, volumeName string) ([]stri
 		return names, nil
 	}
 	for _, lv1 := range lv1Dirs {
-		lv1Path := filepath.Join(blockPathBase, lv1)
+		lv1Path := pathpkg.Join(blockPathBase, lv1)
 		lv2Dirs, err := driver.List(lv1Path)
 		if err != nil {
 			return nil, err
 		}
 		for _, lv2 := range lv2Dirs {
-			lv2Path := filepath.Join(lv1Path, lv2)
+			lv2Path := pathpkg.Join(lv1Path, lv2)
 			blockNames, err := driver.List(lv2Path)
 			if err != nil {
 				return nil, err
