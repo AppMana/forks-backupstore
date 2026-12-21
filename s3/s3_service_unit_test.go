@@ -89,6 +89,8 @@ type recordedRequest struct {
 	authorization string
 	// acceptEncoding is the `Accept-Encoding` value as it arrived on the wire.
 	acceptEncoding string
+	// expect is the `Expect` header as it arrived on the wire.
+	expect string
 }
 
 // signedHeaders returns the SignedHeaders list from the SigV4 Authorization
@@ -136,6 +138,7 @@ func (f *fakeS3Server) handle(w http.ResponseWriter, r *http.Request) {
 		query:          r.URL.RawQuery,
 		authorization:  r.Header.Get("Authorization"),
 		acceptEncoding: r.Header.Get("Accept-Encoding"),
+		expect:         r.Header.Get("Expect"),
 	})
 	f.mu.Unlock()
 
@@ -311,4 +314,28 @@ func (f *fakeSizedReadSeeker) Seek(offset int64, whence int) (int64, error) {
 		f.pos = f.size + offset
 	}
 	return f.pos, nil
+}
+
+// TestPutObject2MiBDoesNotSendExpect100Continue verifies that compressed 2 MiB
+// backup blocks (>= aws-sdk-go-v2's 2 MiB Expect: 100-continue threshold) do
+// not send Expect: 100-continue and thus never stall for Go's 1s
+// ExpectContinueTimeout against S3-compatible servers like RustFS.
+func TestPutObject2MiBDoesNotSendExpect100Continue(t *testing.T) {
+	server := newFakeS3Server()
+	defer server.Close()
+
+	svc := newTestService(t, server.URL)
+	payload := bytes.Repeat([]byte("z"), 2*1024*1024+16)
+
+	if err := svc.PutObjectAsSinglePart(context.Background(), "blocks/blk-001", bytes.NewReader(payload)); err != nil {
+		t.Fatalf("PutObjectAsSinglePart failed: %v", err)
+	}
+
+	requests := server.recordedRequests()
+	if len(requests) != 1 {
+		t.Fatalf("expected 1 request, got %d", len(requests))
+	}
+	if requests[0].expect != "" {
+		t.Fatalf("expected empty Expect header on 2 MiB PutObject, got %q", requests[0].expect)
+	}
 }
